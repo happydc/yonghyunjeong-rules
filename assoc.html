@@ -70,7 +70,14 @@ h1 i{display:inline-block;width:.62em;height:.62em;border-radius:50%;border:.12e
 .chk input{width:20px;height:20px;accent-color:var(--red)}
 #q{flex:1 1 160px;font:16px "Noto Sans KR",sans-serif;padding:0 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 #q:focus-visible,.seg button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
-.toc{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none}
+.tocw{display:flex;align-items:center;gap:6px;width:100%}
+.toc{display:flex;gap:6px;overflow-x:auto;flex:1;padding-bottom:2px;scrollbar-width:none;position:relative;scroll-behavior:smooth}
+.toc::-webkit-scrollbar{display:none}
+.tocb{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
+.tocb:hover:not(:disabled){border-color:var(--ink)}
+.tocb:disabled{opacity:.25;cursor:default}
+.tocb[hidden]{display:none}
+.toc a.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .toc a{flex:none;font-size:14px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
 .toc a:hover{border-color:var(--ink)}
 </style>
@@ -79,7 +86,7 @@ h1 i{display:inline-block;width:.62em;height:.62em;border-radius:50%;border:.12e
 <label class="chk"><input type="checkbox" id="openAll">변경 전 모두 펼치기</label>
 <label class="chk"><input type="checkbox" id="showTy">자구 정비 표시</label>
 <input id="q" type="search" placeholder="조문·낱말 찾기" autocomplete="off">
-<nav class="toc" id="toc" aria-label="장 목록"></nav>
+<div class="tocw"><button type="button" class="tocb" id="tocL" aria-label="앞 장 목록">‹</button><nav class="toc" id="toc" aria-label="장 목록"></nav><button type="button" class="tocb" id="tocR" aria-label="뒤 장 목록">›</button></div>
 </div></div>
 
 <style>
@@ -146,6 +153,14 @@ B.forEach((b,i)=>{
 const doc=document.getElementById('doc');
 doc.innerHTML=html+'<p class="empty hide" id="empty">찾는 낱말이 없습니다.</p>';
 document.getElementById('toc').innerHTML=toc;
+{const T=document.getElementById('toc'),L=document.getElementById('tocL'),Rb=document.getElementById('tocR');
+ const upd=()=>{const m=T.scrollWidth-T.clientWidth;L.hidden=Rb.hidden=m<=2;L.disabled=T.scrollLeft<=2;Rb.disabled=T.scrollLeft>=m-2};
+ T.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
+ L.onclick=()=>T.scrollBy({left:-T.clientWidth*.7});Rb.onclick=()=>T.scrollBy({left:T.clientWidth*.7});
+ T.addEventListener('wheel',e=>{if(T.scrollWidth>T.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){T.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+ const chips=[...T.querySelectorAll('a')],hs=chips.map(a=>document.getElementById(a.getAttribute('href').slice(1)));let cur=-1;
+ const spy=()=>{let k=-1;hs.forEach((h,i)=>{if(h&&h.offsetParent!==null&&h.getBoundingClientRect().top<170)k=i});if(k!==cur){cur=k;chips.forEach((a,i)=>a.classList.toggle('cur',i===k));const a=chips[k];if(a)T.scrollTo({left:a.offsetLeft-T.clientWidth/2+a.offsetWidth/2})}};
+ addEventListener('scroll',spy,{passive:true});upd();spy();setTimeout(upd,300)}
 const toggle=el=>{if(document.body.classList.contains('noty')&&el.classList.contains('ty'))return;const on=el.classList.toggle('on');el.setAttribute('aria-expanded',on)};
 doc.addEventListener('click',e=>{const el=e.target.closest('.card,.ty');if(el)toggle(el)});
 doc.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card,.ty')){e.preventDefault();toggle(e.target)}});
