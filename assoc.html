@@ -77,7 +77,7 @@ h1 i{display:inline-block;width:.62em;height:.62em;border-radius:50%;border:.12e
 <div class="bar"><div class="wrap">
 <div class="seg" role="group" aria-label="보기"><button id="vAll" aria-pressed="true">전체 보기</button><button id="vChg" aria-pressed="false">변경만</button></div>
 <label class="chk"><input type="checkbox" id="openAll">변경 전 모두 펼치기</label>
-<label class="chk"><input type="checkbox" id="showTy" checked>자구 정비 표시</label>
+<label class="chk"><input type="checkbox" id="showTy">자구 정비 표시</label>
 <input id="q" type="search" placeholder="조문·낱말 찾기" autocomplete="off">
 <nav class="toc" id="toc" aria-label="장 목록"></nav>
 </div></div>
@@ -168,12 +168,12 @@ const apply=()=>{
     ps.forEach((p,j)=>{const raw=b.k==='c'?b.t[j]:b.t;p.innerHTML=term?esc(raw).split(esc(term)).join('<mark>'+esc(term)+'</mark>'):esc(raw)});
   });
   document.getElementById('empty').classList.toggle('hide',shown>0);
-  store.set('mode',mode);store.set('ty',showTy.checked);
+  store.set('mode',mode);store.set('ty2',showTy.checked);
 };
 const setOpen=v=>{doc.querySelectorAll('.card'+(showTy.checked?',.ty':'')).forEach(el=>{el.classList.toggle('on',v);el.setAttribute('aria-expanded',v)});if(!showTy.checked)doc.querySelectorAll('.ty').forEach(el=>el.classList.remove('on'))};
 vAll.onclick=()=>{mode='all';apply()};vChg.onclick=()=>{mode='chg';apply()};
 openAll.onchange=()=>setOpen(openAll.checked);
-showTy.checked=store.get('ty',true);
+showTy.checked=store.get('ty2',false);
 showTy.onchange=()=>{apply();setOpen(openAll.checked)};
 let qt;q.oninput=()=>{clearTimeout(qt);qt=setTimeout(apply,150)};
 apply();
