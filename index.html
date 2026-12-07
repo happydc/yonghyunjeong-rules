@@ -173,7 +173,7 @@ const apply=()=>{
 const setOpen=v=>{doc.querySelectorAll('.card'+(showTy.checked?',.ty':'')).forEach(el=>{el.classList.toggle('on',v);el.setAttribute('aria-expanded',v)});if(!showTy.checked)doc.querySelectorAll('.ty').forEach(el=>el.classList.remove('on'))};
 vAll.onclick=()=>{mode='all';apply()};vChg.onclick=()=>{mode='chg';apply()};
 openAll.onchange=()=>setOpen(openAll.checked);
-showTy.checked=store.get('ty2',false);
+showTy.checked=false;
 showTy.onchange=()=>{apply();setOpen(openAll.checked)};
 let qt;q.oninput=()=>{clearTimeout(qt);qt=setTimeout(apply,150)};
 apply();
