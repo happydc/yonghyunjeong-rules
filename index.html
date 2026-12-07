@@ -118,6 +118,9 @@ mark{background:color-mix(in srgb,var(--red) 25%,transparent);color:inherit;bord
 .empty{color:var(--mute);padding:24px 0}
 footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--mute)}
 footer p{margin:0 0 6px}
+.totop{position:fixed;right:18px;bottom:22px;z-index:50;height:44px;padding:0 16px 0 12px;border-radius:999px;border:none;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;line-height:1.1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}
+.totop.show{opacity:.92;transform:none;pointer-events:auto}.totop:hover{opacity:1}.totop:focus-visible{outline:2px solid var(--red);outline-offset:3px}.totop b{font-size:18px;line-height:1}
+@media print{.totop{display:none}}
 </style>
 <main class="wrap" id="doc"></main>
 <div class="wrap"><footer>
@@ -194,5 +197,7 @@ let qt;q.oninput=()=>{clearTimeout(qt);qt=setTimeout(apply,150)};
 apply();
 }
 </script>
+<button type="button" class="totop" id="totop" aria-label="처음으로"><b>↑</b>처음으로</button>
+<script>{const b=document.getElementById('totop');const f=()=>b.classList.toggle('show',scrollY>600);addEventListener('scroll',f,{passive:true});f();b.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}</script>
 </body>
 </html>
